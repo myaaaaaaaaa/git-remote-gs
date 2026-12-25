@@ -12,6 +12,10 @@
           package = pkgs.writeShellApplication {
             name = name;
             runtimeInputs = [
+              pkgs.coreutils
+              # Intentionally omit pkgs.git: external git invokes git-remote-gs,
+              # and bundling Nix's git can cause version-mismatch bugs.
+              pkgs.gzip
               pkgs.jq
             ];
             text = builtins.readFile ./${name};
