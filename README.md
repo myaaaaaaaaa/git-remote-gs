@@ -51,6 +51,13 @@ git commit --allow-empty -m "initial commit"
 git push
 ```
 
+## Scope and Limitations
+
+`git-remote-gs` is intentionally minimalist and designed around a **single-branch workflow**: pull from one central bundle in GCS, make edits on that branch, and push back.
+
+* **Single-branch repos only**: Multi-branch pushes, pushing a different branch than the remote's existing branch, ref deletions (`git push --delete`), and asymmetric refspecs (`src:dst`) are not supported.
+* **Nix-wrapped installation only**: Running the raw `git-remote-gs` script outside its Nix package wrapper is not supported.
+
 ## Best Practices
 
 Using a consistent filename extension (such as `.bundle`) makes your repositories easily discoverable across buckets and projects with a single command:

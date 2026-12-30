@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+
+if [[ -n "${GCLOUD_MOCK_LOG:-}" ]]; then
+	printf '%s\n' "$*" >> "$GCLOUD_MOCK_LOG"
+fi
+
+if [[ "${GCLOUD_MOCK_NOISE:-0}" -ne 0 ]]; then
+	printf 'gcloud noisy stdout\n'
+	printf 'gcloud diagnostic stderr\n' >&2
+fi
+
+if [[ "$#" -ne 5 || "$1" != "storage" || "$2" != "cp" || "$3" != "--quiet" ]]; then
+	printf 'unexpected gcloud args: %s\n' "$*" >&2
+	exit 2
+fi
+
+if [[ -n "${GCLOUD_MOCK_FAIL_MSG:-}" || "${GCLOUD_MOCK_FAIL:-0}" -ne 0 ]]; then
+	fail_on="${GCLOUD_MOCK_FAIL_ON:-any}"
+	if [[ "$fail_on" == "any" \
+		|| ( "$fail_on" == "upload" && "$5" == gs://* ) \
+		|| ( "$fail_on" == "download" && "$4" == gs://* ) ]]; then
+		[[ -n "${GCLOUD_MOCK_FAIL_MSG:-}" ]] && printf '%s\n' "$GCLOUD_MOCK_FAIL_MSG" >&2
+		exit 1
+	fi
+fi
+
+src="${4/gs:\/\//$GS_MOCK_DIR/}"
+dst="${5/gs:\/\//$GS_MOCK_DIR/}"
+mkdir -p "$(dirname "$dst")"
+cp "$src" "$dst"

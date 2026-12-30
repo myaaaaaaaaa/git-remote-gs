@@ -6,9 +6,13 @@
       forPkgs = pkgs:
         let
           name = "git-remote-gs";
-          mock_blobcp = pkgs.writeShellScriptBin
-            "blobcp"
-            (builtins.readFile ./mock_blobcp);
+          mock_gcloud = pkgs.writeShellApplication {
+            name = "gcloud";
+            runtimeInputs = [
+              pkgs.coreutils
+            ];
+            text = builtins.readFile ./mock_gcloud;
+          };
           package = pkgs.writeShellApplication {
             name = name;
             runtimeInputs = [
@@ -23,7 +27,7 @@
           check = pkgs.runCommand "bats-test" {
             nativeBuildInputs = [
               package
-              mock_blobcp
+              mock_gcloud
               pkgs.git
               (pkgs.bats.withLibraries (p: [
                 p.bats-support

@@ -8,11 +8,9 @@ PUSH_FILE="${CACHE_DIR}/push"
 
 trap 'rm -rf "$CACHE_DIR"' EXIT
 
-if ! command -v blobcp >/dev/null 2>&1; then
-	blobcp() {
-		gcloud storage cp --quiet "$@" >&2
-	}
-fi
+blobcp() {
+	gcloud storage cp --quiet "$@" >&2
+}
 
 cmd_capabilities() {
 	echo fetch
